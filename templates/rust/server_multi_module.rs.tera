@@ -1,0 +1,114 @@
+//! MCP Server implementation
+//!
+//! This module implements the MCP ServerHandler with multi-module support.
+
+use rmcp::{
+    ServerHandler, RoleServer,
+    model::*,
+    service::RequestContext,
+    handler::server::router::{tool::ToolRouter, prompt::PromptRouter},
+    tool_handler, prompt_handler,
+};
+use tracing::info;
+
+/// {{ name }} MCP Server
+#[derive(Clone)]
+pub struct Server {
+    /// Combined tool router from all modules
+    tool_router: ToolRouter<Self>,
+    /// Combined prompt router from all modules
+    prompt_router: PromptRouter<Self>,
+}
+
+impl Server {
+    /// Create a new server instance
+    pub fn new() -> Self {
+        info!("Initializing {{ name }} MCP Server with multiple modules");
+        Self {
+            tool_router: {% for module in modules %}Self::tool_router_{{ module.name }}(){% if not loop.last %} + {% endif %}{% endfor %},
+            prompt_router: {% for module in modules %}Self::prompt_router_{{ module.name }}(){% if not loop.last %} + {% endif %}{% endfor %},
+        }
+    }
+}
+
+impl Default for Server {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[tool_handler]
+#[prompt_handler]
+impl ServerHandler for Server {
+    fn get_info(&self) -> ServerInfo {
+        ServerInfo {
+            protocol_version: ProtocolVersion::default(),
+            server_info: Implementation {
+                name: "{{ name }}".into(),
+                version: "{{ version }}".into(),
+                icons: None,
+                title: None,
+                website_url: None,
+            },
+            capabilities: ServerCapabilities::builder()
+                .enable_tools()
+                .enable_prompts()
+                .enable_resources()
+                .build(),
+            instructions: Some(
+                {% if description %}"{{ description }}".into(){% else %}"{{ name }} MCP Server".into(){% endif %}
+            ),
+        }
+    }
+
+    fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParam>,
+        _context: RequestContext<RoleServer>,
+    ) -> impl std::future::Future<Output = Result<ListResourcesResult, rmcp::ErrorData>> + Send + '_ {
+        async move {
+            // Aggregate resources from all modules
+            let mut resources = Vec::new();
+            {% for module in modules %}
+            resources.extend(crate::{{ module.name }}::resources::list_resources());
+            {% endfor %}
+
+            Ok(ListResourcesResult {
+                resources,
+                next_cursor: None,
+                meta: None,
+            })
+        }
+    }
+
+    fn read_resource(
+        &self,
+        request: ReadResourceRequestParam,
+        _context: RequestContext<RoleServer>,
+    ) -> impl std::future::Future<Output = Result<ReadResourceResult, rmcp::ErrorData>> + Send + '_ {
+        async move {
+            let uri = request.uri.as_str();
+
+            // Try each module's resource reader
+            let content = None
+                {% for module in modules %}
+                .or_else(|| crate::{{ module.name }}::resources::read_resource(uri))
+                {% endfor %};
+
+            match content {
+                Some(resource_content) => {
+                    Ok(ReadResourceResult {
+                        contents: vec![resource_content],
+                    })
+                },
+                None => {
+                    Err(rmcp::ErrorData {
+                        code: ErrorCode(-32602),
+                        message: format!("Unknown resource URI: {}", request.uri).into(),
+                        data: None,
+                    })
+                }
+            }
+        }
+    }
+}

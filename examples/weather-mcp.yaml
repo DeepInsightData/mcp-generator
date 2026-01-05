@@ -1,0 +1,54 @@
+name: weather-mcp
+version: 1.0.0
+description: A simple weather information MCP server
+
+tools:
+  - name: get_weather
+    description: Get current weather information for a city
+    input_schema:
+      type: object
+      properties:
+        city:
+          type: string
+          description: The name of the city
+        units:
+          type: string
+          description: Temperature units (celsius or fahrenheit)
+      required:
+        - city
+
+  - name: get_forecast
+    description: Get weather forecast for the next 5 days
+    input_schema:
+      type: object
+      properties:
+        city:
+          type: string
+          description: The name of the city
+        days:
+          type: integer
+          description: Number of days to forecast (1-5)
+      required:
+        - city
+
+resources:
+  - uri: weather://current/{city}
+    name: current_weather
+    description: Current weather data for a city
+    mime_type: application/json
+
+  - uri: weather://forecast/{city}
+    name: forecast_data
+    description: Weather forecast data
+    mime_type: application/json
+
+prompts:
+  - name: weather_summary
+    description: Generate a weather summary for a location
+    arguments:
+      - name: location
+        description: City or location name
+        required: true
+      - name: include_forecast
+        description: Include forecast in summary
+        required: false

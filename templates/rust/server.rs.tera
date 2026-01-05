@@ -1,0 +1,120 @@
+//! MCP Server implementation
+//!
+//! This module implements the MCP ServerHandler.
+
+use rmcp::{
+    ServerHandler, RoleServer,
+    model::*,
+    service::RequestContext,
+    {% if tools %}handler::server::router::tool::ToolRouter,{% endif %}
+    {% if prompts %}handler::server::router::prompt::PromptRouter,{% endif %}
+    {% if tools %}tool_handler,{% endif %}
+    {% if prompts %}prompt_handler,{% endif %}
+};
+use tracing::info;
+
+/// {{ name }} MCP Server
+#[derive(Clone)]
+pub struct Server {
+    {% if tools %}
+    /// Tool router
+    tool_router: ToolRouter<Self>,
+    {% endif %}
+    {% if prompts %}
+    /// Prompt router
+    prompt_router: PromptRouter<Self>,
+    {% endif %}
+}
+
+impl Server {
+    /// Create a new server instance
+    pub fn new() -> Self {
+        info!("Initializing {{ name }} MCP Server");
+        Self {
+            {% if tools %}
+            tool_router: Self::tool_router(),
+            {% endif %}
+            {% if prompts %}
+            prompt_router: Self::prompt_router(),
+            {% endif %}
+        }
+    }
+}
+
+impl Default for Server {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+{% if tools %}#[tool_handler]
+{% endif %}{% if prompts %}#[prompt_handler]
+{% endif %}impl ServerHandler for Server {
+    fn get_info(&self) -> ServerInfo {
+        ServerInfo {
+            protocol_version: ProtocolVersion::default(),
+            server_info: Implementation {
+                name: "{{ name }}".into(),
+                version: "{{ version }}".into(),
+                icons: None,
+                title: None,
+                website_url: None,
+            },
+            capabilities: ServerCapabilities::builder()
+                {% if tools %}.enable_tools(){% endif %}
+                {% if prompts %}.enable_prompts(){% endif %}
+                {% if resources %}.enable_resources(){% endif %}
+                .build(),
+            instructions: Some(
+                {% if description %}"{{ description }}".into(){% else %}"{{ name }} MCP Server".into(){% endif %}
+            ),
+        }
+    }
+
+    {% if resources %}
+    fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParam>,
+        _context: RequestContext<RoleServer>,
+    ) -> impl std::future::Future<Output = Result<ListResourcesResult, rmcp::ErrorData>> + Send + '_ {
+        async move {
+            // TODO: Implement resource listing
+            let resources = vec![
+                {% for resource in resources %}
+                Resource::new(RawResource {
+                    uri: "{{ resource.uri }}".into(),
+                    name: "{{ resource.name }}".into(),
+                    title: None,
+                    description: Some("{{ resource.description }}".into()),
+                    mime_type: Some("{{ resource.mime_type }}".into()),
+                    size: None,
+                    icons: None,
+                    meta: None,
+                }, None),
+                {% endfor %}
+            ];
+
+            Ok(ListResourcesResult {
+                resources,
+                next_cursor: None,
+                meta: None,
+            })
+        }
+    }
+
+    fn read_resource(
+        &self,
+        request: ReadResourceRequestParam,
+        _context: RequestContext<RoleServer>,
+    ) -> impl std::future::Future<Output = Result<ReadResourceResult, rmcp::ErrorData>> + Send + '_ {
+        async move {
+            // TODO: Implement resource reading
+            Err(rmcp::ErrorData {
+                code: ErrorCode(-32602),
+                message: format!("Resource not implemented: {}", request.uri).into(),
+                data: None,
+            })
+        }
+    }
+    {% endif %}
+}

@@ -1,0 +1,49 @@
+//! {{ module_name }} module resources
+
+use rmcp::model::*;
+
+{% if resources %}
+/// List resources for {{ module_name }} module
+pub fn list_resources() -> Vec<Resource> {
+    vec![
+        {% for resource in resources %}
+        Resource::new(RawResource {
+            uri: "{{ resource.uri }}".into(),
+            name: "{{ resource.name }}".into(),
+            title: None,
+            description: Some("{{ resource.description }}".into()),
+            mime_type: Some("{{ resource.mime_type }}".into()),
+            size: None,
+            icons: None,
+            meta: None,
+        }, None),
+        {% endfor %}
+    ]
+}
+
+/// Read resource for {{ module_name }} module
+pub fn read_resource(uri: &str) -> Option<ResourceContents> {
+    match uri {
+        {% for resource in resources %}
+        "{{ resource.uri }}" => {
+            // TODO: Implement reading {{ resource.name }}
+            Some(ResourceContents::text(
+                "TODO: Implement resource reading for {{ resource.name }}".to_string(),
+                "{{ resource.uri }}".to_string()
+            ))
+        },
+        {% endfor %}
+        _ => None,
+    }
+}
+{% else %}
+/// No resources for {{ module_name }} module
+pub fn list_resources() -> Vec<Resource> {
+    vec![]
+}
+
+/// No resource reading for {{ module_name }} module
+pub fn read_resource(_uri: &str) -> Option<ResourceContents> {
+    None
+}
+{% endif %}

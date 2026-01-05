@@ -1,0 +1,96 @@
+//! {{ name }} - MCP Client
+//!
+//! {% if description %}{{ description }}{% endif %}
+
+use rmcp::{
+    model::*,
+    ServiceExt,
+};
+use anyhow::Result;
+use tracing::info;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Initialize tracing
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"))
+        )
+        .init();
+
+    info!("Starting {{ name }} MCP Client v{{ version }}");
+
+    // Create client info
+    let client_info = ClientInfo {
+        protocol_version: ProtocolVersion::default(),
+        client_info: Implementation {
+            name: "{{ name }}-client".into(),
+            version: "{{ version }}".into(),
+            icons: None,
+            title: None,
+            website_url: None,
+        },
+        capabilities: ClientCapabilities::default(),
+    };
+
+    // TODO: Configure your transport here
+    // Example with stdio to connect to a subprocess:
+    // use tokio::process::Command;
+    // use rmcp::transport::TokioChildProcess;
+    //
+    // let transport = TokioChildProcess::new(
+    //     Command::new("path/to/mcp-server")
+    // )?;
+    //
+    // let service: Peer<RoleClient> = client_info.serve(transport).await?;
+
+    // Example usage:
+    // let server_info = service.peer_info();
+    // info!("Connected to server: {}", server_info.name);
+
+    {% if tools %}
+    // List available tools
+    // let tools = service.list_tools(Default::default()).await?;
+    // for tool in tools.tools {
+    //     info!("Available tool: {}", tool.name);
+    // }
+
+    // Call a tool
+    // let result = service.call_tool(CallToolRequestParam {
+    //     name: "tool_name".into(),
+    //     arguments: None,
+    // }).await?;
+    {% endif %}
+
+    {% if prompts %}
+    // List available prompts
+    // let prompts = service.list_prompts(Default::default()).await?;
+    // for prompt in prompts.prompts {
+    //     info!("Available prompt: {}", prompt.name);
+    // }
+
+    // Get a prompt
+    // let result = service.get_prompt(GetPromptRequestParam {
+    //     name: "prompt_name".into(),
+    //     arguments: None,
+    // }).await?;
+    {% endif %}
+
+    {% if resources %}
+    // List available resources
+    // let resources = service.list_resources(Default::default()).await?;
+    // for resource in resources.resources {
+    //     info!("Available resource: {}", resource.name);
+    // }
+
+    // Read a resource
+    // let result = service.read_resource(ReadResourceRequestParam {
+    //     uri: "resource://uri".into(),
+    // }).await?;
+    {% endif %}
+
+    info!("Client ready - implement your client logic here");
+
+    Ok(())
+}

@@ -1,0 +1,29 @@
+//! {{ module_name }} module prompts
+
+use rmcp::{
+    model::*,
+    service::{RequestContext, RoleServer},
+    ErrorData,
+    prompt, prompt_router,
+};
+use crate::server::Server;
+use tracing::info;
+
+{% if prompts %}
+#[prompt_router(router = "prompt_router_{{ module_name }}", vis = "pub")]
+impl Server {
+{% for prompt in prompts %}    #[prompt(name = "{{ prompt.name }}", description = "{{ prompt.description }}")]
+    pub async fn {{ prompt.name }}(&self, _ctx: RequestContext<RoleServer>) -> Result<Vec<PromptMessage>, ErrorData> {
+        info!("Executing prompt: {{ prompt.name }}");
+
+        // TODO: Implement {{ prompt.description }}
+        Ok(vec![PromptMessage::new_text(
+            PromptMessageRole::User,
+            "TODO: Implement {{ prompt.description }}"
+        )])
+    }
+
+{% endfor %}}
+{% else %}
+// No prompts defined for {{ module_name }} module
+{% endif %}

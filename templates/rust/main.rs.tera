@@ -1,0 +1,37 @@
+//! {{ name }} - MCP Server
+//!
+//! {% if description %}{{ description }}{% endif %}
+
+mod server;
+mod schemas;
+mod tools;
+mod prompts;
+mod resources;
+
+use server::Server;
+use tracing::info;
+use rmcp::ServiceExt;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // Initialize tracing
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"))
+        )
+        .init();
+
+    info!("Starting {{ name }} v{{ version }}");
+
+    // Create server handler
+    let server = Server::new();
+
+    // Create stdio transport and serve
+    use tokio::io::{stdin, stdout};
+    let transport = (stdin(), stdout());
+    let service = server.serve(transport).await?;
+    service.waiting().await?;
+
+    Ok(())
+}

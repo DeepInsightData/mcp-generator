@@ -1,0 +1,11 @@
+//! Resource implementations
+//!
+//! This module implements resource handlers.
+//! Resources are handled directly in server.rs via ServerHandler trait.
+
+{% if resources %}
+// Resources are defined in the ServerHandler implementation in server.rs
+// This file is kept for potential resource-specific helper functions
+{% else %}
+// No resources defined
+{% endif %}

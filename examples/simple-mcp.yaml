@@ -1,0 +1,34 @@
+name: simple-calculator
+version: 0.1.0
+description: A simple calculator MCP server
+
+tools:
+  - name: add
+    description: Add two numbers
+    input_schema:
+      type: object
+      properties:
+        a:
+          type: number
+          description: First number
+        b:
+          type: number
+          description: Second number
+      required:
+        - a
+        - b
+
+  - name: multiply
+    description: Multiply two numbers
+    input_schema:
+      type: object
+      properties:
+        a:
+          type: number
+          description: First number
+        b:
+          type: number
+          description: Second number
+      required:
+        - a
+        - b

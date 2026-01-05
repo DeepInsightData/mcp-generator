@@ -1,0 +1,21 @@
+//! Schema Type Definitions
+//!
+//! This module contains input/output schema type definitions for all tools and prompts.
+//! These are auto-generated type definitions and safe to regenerate.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+{% if tools %}
+{% for tool in tools %}
+/// Input schema for {{ tool.name }}
+///
+/// {{ tool.description }}
+#[derive(Debug, Deserialize, Serialize, JsonSchema, Clone)]
+pub struct {{ tool.name | capitalize }}Input {
+{% for prop_name, prop in tool.properties %}    /// {{ prop.description }}
+    pub {{ prop_name }}: {{ prop.rust_type }},
+{% endfor %}}
+
+{% endfor %}
+{% endif %}

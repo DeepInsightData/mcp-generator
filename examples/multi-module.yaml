@@ -1,0 +1,113 @@
+name: knowledge-system
+version: 1.0.0
+description: A multi-module knowledge management system
+
+modules:
+  - name: documents
+    description: Document management module
+    tools:
+      - name: search_documents
+        description: Search documents by query
+        input_schema:
+          type: object
+          properties:
+            query:
+              type: string
+              description: Search query
+          required:
+            - query
+
+      - name: create_document
+        description: Create a new document
+        input_schema:
+          type: object
+          properties:
+            title:
+              type: string
+              description: Document title
+            content:
+              type: string
+              description: Document content
+          required:
+            - title
+            - content
+
+    prompts:
+      - name: document_template
+        description: Get a document template
+
+    resources:
+      - uri: docs://list
+        name: document_list
+        description: List of all documents
+        mime_type: application/json
+
+  - name: graph
+    description: Knowledge graph module
+    tools:
+      - name: get_relationships
+        description: Get relationships between entities
+        input_schema:
+          type: object
+          properties:
+            entity_id:
+              type: string
+              description: Entity ID
+          required:
+            - entity_id
+
+      - name: create_relationship
+        description: Create a relationship between entities
+        input_schema:
+          type: object
+          properties:
+            from_id:
+              type: string
+              description: Source entity ID
+            to_id:
+              type: string
+              description: Target entity ID
+            relation_type:
+              type: string
+              description: Type of relationship
+          required:
+            - from_id
+            - to_id
+            - relation_type
+
+    prompts:
+      - name: graph_query
+        description: Generate a graph query
+
+    resources:
+      - uri: graph://schema
+        name: graph_schema
+        description: Knowledge graph schema
+        mime_type: application/json
+
+  - name: search
+    description: Search module
+    tools:
+      - name: full_text_search
+        description: Full text search across all content
+        input_schema:
+          type: object
+          properties:
+            query:
+              type: string
+              description: Search query
+            limit:
+              type: integer
+              description: Maximum results
+          required:
+            - query
+
+    prompts:
+      - name: search_tips
+        description: Get search tips and best practices
+
+    resources:
+      - uri: search://indices
+        name: search_indices
+        description: Available search indices
+        mime_type: application/json

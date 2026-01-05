@@ -1,0 +1,28 @@
+//! {{ module_name }} module tools
+
+use rmcp::{
+    model::*,
+    service::{RequestContext, RoleServer},
+    ErrorData,
+    tool, tool_router,
+};
+use crate::server::Server;
+use tracing::info;
+
+{% if tools %}
+#[tool_router(router = "tool_router_{{ module_name }}", vis = "pub")]
+impl Server {
+{% for tool in tools %}    #[tool(description = "{{ tool.description }}")]
+    pub async fn {{ tool.name }}(&self, _ctx: RequestContext<RoleServer>) -> Result<CallToolResult, ErrorData> {
+        info!("Executing {{ tool.name }}");
+
+        // TODO: Implement {{ tool.description }}
+        Ok(CallToolResult::success(vec![
+            Content::text("TODO: Implement {{ tool.description }}")
+        ]))
+    }
+
+{% endfor %}}
+{% else %}
+// No tools defined for {{ module_name }} module
+{% endif %}
